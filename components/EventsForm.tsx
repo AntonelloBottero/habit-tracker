@@ -54,11 +54,11 @@ const EventsForm = forwardRef<EventsFormRef, Props>(({ onSave, onDelete }: Props
   return (
     <form onSubmit={form.handleFormSubmit} className="grid grid-cols-1 gap-x-3">
       <div>
-        <InputWrapper errorMessages={form.errorMessages.datetime} label="Date & time" input={(
+        <InputWrapper errorMessages={form.errorMessages.date} label="Date & time" input={(
           <input
-            id="datetime"
+            id="date"
             type="text"
-            name="datetime"
+            name="date"
             className="grow w-full ht-form-input"
             placeholder="Date & time of your check"
             value={form.model.date}

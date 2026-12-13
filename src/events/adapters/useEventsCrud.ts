@@ -27,7 +27,7 @@ const defaultValues: Omit<EventRawProps, 'id' | 'created_at' | 'updated_at' | 'd
 }
 const rules = {
     habit_id: [validators.required],
-    datetime: [validators.required],
+    date: [validators.required],
     completed: [validators.numeric]
 }
 

@@ -9,12 +9,18 @@ export class DexieHabitGateway extends DexieBaseGateway<HabitRawProps, HabitProp
         super(db, 'habits', new HabitMapper())
     }
 
-    public async findByName(name: string): Promise<HabitProps | null> {
+    public async findByName(name: string, id?: string | number): Promise<HabitProps | null> {
         const trimmed = name?.trim()
-        if(trimmed) { return null }
+        if(!trimmed) { return null }
 
-        const item = await this._table.where((item: HabitRawProps) => !item.deleted_at && trimmed === item.name.trim()).first()
-        return this._mapper.toDomain(item) as HabitProps
+        const item = await this._table
+            .filter((item: HabitRawProps) =>
+                !item.deleted_at
+                && item.id !== id
+                && trimmed === item.name.trim()
+            )
+            .first()
+        return item ? this._mapper.toDomain(item) as HabitProps : null
     }
 
     public async indexManageables(): Promise<HabitProps[]> {

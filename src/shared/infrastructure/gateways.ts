@@ -26,7 +26,7 @@ export class DexieBaseGateway<TRaw extends RawProps, TDomain extends DomainProps
     }
 
     public async indexByIds(ids: ID[]): Promise<TDomain[]> {
-        const items = await this._table.where((item: TRaw) => !item.deleted_at && ids.includes(item.id)).toArray()
+        const items = await this._table.filter((item: TRaw) => !item.deleted_at && ids.includes(item.id)).toArray()
         return items.map((item) => this._mapper.toDomain(item)) as TDomain[]
     }
 

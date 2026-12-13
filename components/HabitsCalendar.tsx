@@ -54,6 +54,7 @@ export default function HabitsCalendar() {
   }
 
   function handleEventsFormSave() {
+    console.log('handleEventsFormSave')
     formEventsModal.current?.hide()
     fetchResources()
   }
@@ -69,7 +70,7 @@ export default function HabitsCalendar() {
     try {
       const event = await showEvent(eventInfo.event.id)
       setTimeout(() => {
-        eventDetailsModal.current?.show(event, event.habit)
+        eventDetailsModal.current?.show(event, eventInfo.event.extendedProps.habit)
       })
     } catch(error) {
       console.error(error)
@@ -141,7 +142,7 @@ export default function HabitsCalendar() {
         </SidebarView>
       </div>
 
-      <Modal ref={formEventsModal} title="Add event" size="max-w-md">
+      <Modal ref={formEventsModal} title="Add event" size="max-w-md" eager>
         <EventsForm ref={formRef} onSave={handleEventsFormSave} />
       </Modal>
 

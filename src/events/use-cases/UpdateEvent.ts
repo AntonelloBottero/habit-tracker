@@ -21,7 +21,7 @@ export class UpdateEvent {
 
         const merged = selectiveMerge(storedEvent, input)
 
-        const overlappingEvent = await this._gateway.findOverlapping(merged.habitId, merged.date)
+        const overlappingEvent = await this._gateway.findOverlapping(merged.habitId, merged.date, id)
         if (overlappingEvent) {
             throw new Error(`Another event with same habit already exists in this day.`);
         }

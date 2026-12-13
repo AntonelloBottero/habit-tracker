@@ -13,13 +13,17 @@ export class DexieEventGateway extends DexieBaseGateway<EventRawProps, EventProp
         return iso.split('T')[0]
     }
 
-    public async findOverlapping(habitId: string | number, date: Date, habitIdToExclude?: string | number): Promise<EventProps | null> {
+    public async findOverlapping(habitId: string | number, date: Date, eventIdToExclude?: string | number): Promise<EventProps | null> {
         const dateStr = this._isoToDate(date.toISOString())
-        return await this._table.where((item: EventRawProps) => 
-            item.habit_id === habitId &&
-            habitIdToExclude !== item.habit_id &&
-            dateStr === this._isoToDate(item.date)
-        ).first()
+        const item = await this._table
+            .filter((item: EventRawProps) =>
+                !item.deleted_at
+                && item.habit_id === habitId
+                && item.id !== eventIdToExclude
+                && dateStr === this._isoToDate(item.date)
+            )
+            .first()
+        return item ? this._mapper.toDomain(item) as EventProps : null
     }
 
     public async indexInRange(from: Date, to: Date): Promise<EventProps[]> {
@@ -37,7 +41,10 @@ export class DexieEventGateway extends DexieBaseGateway<EventRawProps, EventProp
 
     public async indexByHabitId(habitId: string | number): Promise<EventProps[]> {
         const items = await this._table
-            .where((item: EventRawProps) => item.habit_id === habitId)
+            .filter((item: EventRawProps) =>
+                !item.deleted_at
+                && item.habit_id === habitId
+            )
             .reverse()
             .sortBy('created_at')
         return items.map(item => this._mapper.toDomain(item)) as EventProps[]

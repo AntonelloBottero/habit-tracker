@@ -13,7 +13,7 @@ export default function ScheduleList({ habits }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      {goodHabits.length && (
+      {!!goodHabits.length && (
         <>
           <div className="text-sm">
             Good habits
@@ -26,7 +26,7 @@ export default function ScheduleList({ habits }: Props) {
         </>
       )}
 
-      {badHabits.length && (
+      {!!badHabits.length && (
         <>
           <div className="text-sm">
             Bad habits

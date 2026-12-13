@@ -12,8 +12,8 @@ export class DexieSlotGateway extends DexieBaseGateway<SlotRawProps, SlotProps> 
     public async indexEventables(date: Date): Promise<SlotProps[]> {
         const isoDate = date.toISOString()
         const items = await this._table
-            .where((item: SlotRawProps) =>
-                item.event_ids.length < item.completion
+            .filter((item: SlotRawProps) =>
+                item.event_ids.length < item.count
                 && isoDate >= item.active_from
                 && isoDate <= item.active_to
             )
