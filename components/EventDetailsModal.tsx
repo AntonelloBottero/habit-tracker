@@ -62,7 +62,7 @@ const EventDetailsModal = forwardRef<EventDetailsModalRef, Props>(({ onDelete }:
             Date & time
           </div>
           <div className="text-base font-bold">
-            {DateTime.fromISO(event.datetime).toFormat('dd/MM/yyyy HH:ii')}
+            {DateTime.fromISO(event.date).toFormat('dd/MM/yyyy HH:ii')}
           </div>
         </div>
         {habit && (
