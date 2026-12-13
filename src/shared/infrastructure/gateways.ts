@@ -15,7 +15,7 @@ export class DexieBaseGateway<TRaw extends RawProps, TDomain extends DomainProps
 
     // GET
     public async show(id: ID): Promise<TDomain | null> {
-        const item = await this._table.where('id').equals(id).and(item => item.deleted_at === '').first()
+        const item = await this._table.where('id').equals(id).and(item => !item.deleted_at).first()
         if(!item) { return null }
         return this._mapper.toDomain(item) as TDomain
     }
@@ -26,12 +26,12 @@ export class DexieBaseGateway<TRaw extends RawProps, TDomain extends DomainProps
     }
 
     public async indexByIds(ids: ID[]): Promise<TDomain[]> {
-        const items = await this._table.where((item: TDomain) => item.deleted_at !== '' && ids.includes(item.id)).toArray()
+        const items = await this._table.where((item: TRaw) => !item.deleted_at && ids.includes(item.id)).toArray()
         return items.map((item) => this._mapper.toDomain(item)) as TDomain[]
     }
 
     public generateId() { // business logic requires a prior ID generation. Dexie doesn't support such feature, so we return a mocked id to discard before every store operation
-        return Math.floor(Math.random() * 1000)
+        return Math.floor(Math.random() * 1000) + 1
     }
 
     public async getUserId() {

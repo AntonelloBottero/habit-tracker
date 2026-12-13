@@ -8,7 +8,7 @@ import { IndexInRangeSlots } from "@/src/slots/use-cases/IndexInRangeSlots"
 import { CalendarEvent } from "../contracts/formatters"
 import { IndexInRangeEvents } from "@/src/events/use-cases/IndexInRangeEvents"
 import { ShowEvent } from "@/src/events/use-cases/ShowEvent"
-import { IndexEventsByIds } from "@/src/events/use-cases/IndexEventsByIds"
+import { IndexEventsByHabitId } from "@/src/events/use-cases/IndexEventsByHabitId"
 
 const eventMapper = new EventMapper()
 const habitMapper = new HabitMapper()
@@ -68,7 +68,7 @@ export default function useCalendar() {
 
     async function indexHabitEvents(habit: HabitRawProps): Promise<EventRawProps[]> {
         try {
-            const events = await new IndexEventsByIds(eventGateway).execute({ ids: habit.event_ids })
+            const events = await new IndexEventsByHabitId(eventGateway).execute({ id: habit.id })
             return events.map(event => eventMapper.toRaw(event))
         } catch(error) {
             console.error(error)

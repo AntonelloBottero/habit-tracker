@@ -20,7 +20,7 @@ interface Params {
 }
 
 // Form - outside to prevent reinit at every rerender
-const defaultValues: Omit<EventRawProps, 'id'> = {
+const defaultValues: Omit<EventRawProps, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> = {
     habit_id: '',
     date: '',
     completed: 0

@@ -1,4 +1,4 @@
-export type DomainProps = Record<string, any> & {
+export type DomainProps = {
     id: string | number
     createdAt: Date | null
     updatedAt: Date | null

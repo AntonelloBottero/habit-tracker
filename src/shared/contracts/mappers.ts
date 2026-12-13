@@ -1,6 +1,6 @@
 import { DomainProps } from "../domain/Domain"
 
-export type RawProps = Record<string, any> & {
+export type RawProps = {
     id: string | number
     created_at: string | null
     updated_at: string | null

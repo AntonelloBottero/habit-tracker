@@ -34,4 +34,12 @@ export class DexieEventGateway extends DexieBaseGateway<EventRawProps, EventProp
             .sortBy('created_at')
         return items.map(item => this._mapper.toDomain(item)) as EventProps[]
     }
+
+    public async indexByHabitId(habitId: string | number): Promise<EventProps[]> {
+        const items = await this._table
+            .where((item: EventRawProps) => item.habit_id === habitId)
+            .reverse()
+            .sortBy('created_at')
+        return items.map(item => this._mapper.toDomain(item)) as EventProps[]
+    }
 }

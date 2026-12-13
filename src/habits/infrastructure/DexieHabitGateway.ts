@@ -21,7 +21,7 @@ export class DexieHabitGateway extends DexieBaseGateway<HabitRawProps, HabitProp
         const items = await this._table
         .orderBy('created_at')
         .filter((item: HabitRawProps) => {
-            return item.deleted_at === '' &&
+            return !item.deleted_at &&
                 Habit.isManageable(item.last_managed_at ? new Date(item.last_managed_at) : null);
         })
         .toArray()

@@ -17,7 +17,7 @@ interface Params {
 }
 
 // Form - outside to prevent reinit at every rerender
-const defaultValues: Omit<HabitRawProps, 'id' | 'user_id'> = { // id and user_id are not intended to be edited directly, so we omit them from defaultValues
+const defaultValues: Omit<HabitRawProps, 'id' | 'user_id' | 'created_at' | 'updated_at' | 'deleted_at'> = { // id and user_id are not intended to be edited directly, so we omit them from defaultValues
     type: 'good',
     name: '',
     color: '',
