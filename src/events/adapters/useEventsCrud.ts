@@ -91,6 +91,7 @@ export default function useEventsCrud({ onSave, onDelete }: Params) {
             let values
             if(isNew) {
                 values = await new StoreEvent(eventGateway).execute(eventMapper.toDomain(form.model) as StoreEventInputDTO)
+                // TODO: update slot.event_ids
             } else {
                 values = await new UpdateEvent(eventGateway).execute(storedEvent.id, eventMapper.toDomain(form.model) as UpdateEventInputDTO)
             }

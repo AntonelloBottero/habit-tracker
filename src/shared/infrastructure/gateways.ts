@@ -15,7 +15,7 @@ export class DexieBaseGateway<TRaw extends RawProps, TDomain extends DomainProps
 
     // GET
     public async show(id: ID): Promise<TDomain | null> {
-        const item = await this._table.where('id').equals(id).and(item => !item.deleted_at).first()
+        const item = await this._table.filter(item => item.id == id && !item.deleted_at).first()
         if(!item) { return null }
         return this._mapper.toDomain(item) as TDomain
     }
