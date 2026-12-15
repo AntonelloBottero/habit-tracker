@@ -40,6 +40,7 @@ export class StoreMonthlySlots {
         }
     }
 
+    // TODO refactor dates
     private _calculateHabitMonthlySlots(habit: HabitProps, date: Date): SlotProps[] {
         const endOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59) // used to check when to stop calculation
         let activeFrom = null
