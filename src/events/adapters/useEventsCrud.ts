@@ -13,20 +13,25 @@ import { UpdateEvent, UpdateEventInputDTO } from "../use-cases/UpdateEvent"
 import { DeleteEvent } from "../use-cases/DeleteEvent"
 import { SlotMapper, SlotRawProps } from "@/src/slots/mappers/SlotMapper"
 import { SlotProps } from "@/src/slots/domain/Slot"
+import { AddEventIdToSlot } from "@/src/slots/use-cases/AddEventIdToSlot"
 
 interface Params {
     onSave?: (vales: EventRawProps) => never | void
     onDelete?: () => never | void
 }
 
+export type EventableHabit = HabitRawProps & { slot: SlotRawProps }
+
 // Form - outside to prevent reinit at every rerender
-const defaultValues: Omit<EventRawProps, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> = {
+const defaultValues: Omit<EventRawProps, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> & { slot_id: number | string } = {
     habit_id: '',
+    slot_id: '',
     date: '',
     completed: 0
 }
 const rules = {
     habit_id: [validators.required],
+    slot_id: [validators.required],
     date: [validators.required],
     completed: [validators.numeric]
 }
@@ -41,7 +46,7 @@ export default function useEventsCrud({ onSave, onDelete }: Params) {
     const { eventGateway, slotGateway, habitGateway } = useInfrastructure()
 
     // Internal state - useState to allow ui to be rerendered accordingly
-    const [eventableHabits, setEventableHabits] = useState<(HabitRawProps & { slot: SlotRawProps })[] | []>([])
+    const [eventableHabits, setEventableHabits] = useState<EventableHabit[] | []>([])
     const [storedEvent, setStoredEvent] = useState<EventProps | null>(null) // in case we are editing an existing habit we save it here
     const [loadingSave, setLoadingSave] = useState<boolean>(false)
     const [loadingDelete, setLoadingDelete] = useState<boolean>(false)
@@ -53,6 +58,7 @@ export default function useEventsCrud({ onSave, onDelete }: Params) {
     const isNew = !storedEvent?.id
     async function indexEventableHabits(date: Date): Promise<void> {
         const slots = await new IndexEventableSlots(slotGateway).execute({ date })
+        console.log('slots', slots)
 
         const habitIds = [...(new Set(slots.map(slot => slot.habitId)))]
         const habits = await new IndexHabitsByIds(habitGateway).execute({ ids: habitIds })
@@ -85,13 +91,18 @@ export default function useEventsCrud({ onSave, onDelete }: Params) {
         }
     }
 
+    function changeHabit(eventableHabit: EventableHabit) {
+        form.changeField('habit_id', eventableHabit.id)
+        form.changeField('slot_id', eventableHabit.slot.id)
+    }
+
     async function onSubmit() {
         setLoadingSave(true)
         try {
             let values
             if(isNew) {
                 values = await new StoreEvent(eventGateway).execute(eventMapper.toDomain(form.model) as StoreEventInputDTO)
-                // TODO: update slot.event_ids
+                await new AddEventIdToSlot(slotGateway).execute({ slotId: form.model.slot_id, eventId: values.id })
             } else {
                 values = await new UpdateEvent(eventGateway).execute(storedEvent.id, eventMapper.toDomain(form.model) as UpdateEventInputDTO)
             }
@@ -125,6 +136,7 @@ export default function useEventsCrud({ onSave, onDelete }: Params) {
         form,
         store,
         update,
+        changeHabit,
         deleteEvent,
         loadingSave,
         loadingDelete,

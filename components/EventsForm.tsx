@@ -9,7 +9,7 @@ import CheckboxBtn from "@/components/CheckboxBtn"
 import ConfirmModal from '@/components/ConfirmModal'
 import { EventRawProps } from "@/src/events/mappers/EventMapper"
 import { ConfirmModalRef, EventsFormRef } from "@/src/shared/infrastructure/contracts"
-import useEventsCrud from "@/src/events/adapters/useEventsCrud"
+import useEventsCrud, { type EventableHabit } from "@/src/events/adapters/useEventsCrud"
 
 interface Props {
   onSave?: (values: EventRawProps) => never | void
@@ -20,6 +20,7 @@ const EventsForm = forwardRef<EventsFormRef, Props>(({ onSave, onDelete }: Props
   // --- useHabitsCrud ---
   const {
     form,
+    changeHabit,
     store,
     update,
     deleteEvent: adapterDeleteEvent,
@@ -73,7 +74,7 @@ const EventsForm = forwardRef<EventsFormRef, Props>(({ onSave, onDelete }: Props
           input={(
             <CardsInput
               value={form.model.habit_id}
-              onChange={e => form.changeField('habit_id', e.target.value)}
+              onChange={e => changeHabit(eventableHabits.find(h => h.id === e.target.value) as EventableHabit)}
               items={eventableHabits}
               content={(item) => (
                 <>

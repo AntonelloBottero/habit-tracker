@@ -34,6 +34,22 @@ export class Slot extends Domain {
         this._props = props
     }
 
+    public addEventId(eventId: string | number): void {
+        if(!eventId) {
+            throw new Error('Event ID is required')
+        }
+
+        if(this._props.eventIds.includes(eventId)) {
+            throw new Error('Event ID already exists in the slot')
+        }
+        if(this._props.completion === this._props.count) {
+            throw new Error('Slot is already completed')
+        }
+
+        this._props.eventIds.push(eventId)
+        this._props.completion = this._props.eventIds.length
+    }
+
     // Getters
     public toPrimitives(): Readonly<SlotProps> {
         return Object.freeze({...this._props})
