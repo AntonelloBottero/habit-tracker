@@ -40,17 +40,17 @@ export class StoreMonthlySlots {
         }
     }
 
-    // TODO refactor dates
     private _calculateHabitMonthlySlots(habit: HabitProps, date: Date): SlotProps[] {
         const endOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59) // used to check when to stop calculation
         let activeFrom = null
         let activeTo = new Date(date.getFullYear(), date.getMonth(), 0, 23, 59, 59) // we begin loading calculating slots since the start of month
         const daysToAdd = this._calculateGranularityDays(habit.granularity, activeTo)
         const slots = []
+
         do {
-            activeFrom = new Date(activeTo.getTime())
-            activeFrom.setSeconds(activeFrom.getSeconds() + 1) // manageFrom is set at the beginning of the next day of previous activeTo
-            activeTo.setDate(activeTo.getDate() + daysToAdd)
+            activeFrom = new Date(activeTo.getTime() + 1000) // manageFrom is set at the beginning of the next day of previous activeTo
+            const activeToTime = activeTo.getTime() + (daysToAdd * 24 * 60 * 60 * 1000)
+            activeTo = new Date(activeToTime < endOfMonth.getTime() ? activeToTime : endOfMonth.getTime()) // manageTo is set at the end of the day after the number of days to add
 
             slots.push(new Slot({
                 id: this._gateway.generateId(),
@@ -65,7 +65,7 @@ export class StoreMonthlySlots {
                 updatedAt: null,
                 deletedAt: null
             }).toPrimitives())
-        } while(activeTo.getTime() <= endOfMonth.getTime())
+        } while(activeTo.getTime() < endOfMonth.getTime())
 
         return slots
     }

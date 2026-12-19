@@ -54,9 +54,9 @@ const EventDetailsModal = forwardRef<EventDetailsModalRef, Props>(({ onDelete }:
     setLoadingDelete(false)
   }
 
-  return event ? (
+  return (
     <Modal ref={modalRef} title="Your event" size="max-w-md" role="event-details-modal">
-      <div className="grid grid-cols-1 gap-3">
+      { event ? <div className="grid grid-cols-1 gap-3">
         <div>
           <div className="text-sm font-medium">
             Date & time
@@ -94,9 +94,9 @@ const EventDetailsModal = forwardRef<EventDetailsModalRef, Props>(({ onDelete }:
           </button>
           <ConfirmModal ref={confirmDeleteModalRef} />
         </div>
-      </div>
+      </div> : null }
     </Modal>
-  ) : null
+  )
 })
 
 export default EventDetailsModal
